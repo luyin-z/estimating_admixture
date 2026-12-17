@@ -1,4 +1,4 @@
-library(tidyverse); library(bigsnpr); library(data.table); library(rhdf5)
+library(bigsnpr); library(data.table)
 
 # read in the AH-Ref data for ADMIXTURE supervised 4
 ref <- bed('supervised4.bed') # N = 11581
@@ -28,7 +28,6 @@ obj_svd2 <- bed_autoSVD(ref, ind.row = ind_row[ind_row2], ind.col = ind_col, thr
 # project AH onto the PCA space
 system('plink1.9 --bfile addhealth/ahgwas --extract ahref_all.bim --a1-allele addhealth/ahgwas.bim 5 2 --make-bed --out temp')
 ah <- bed('temp.bed')
-system('rm temp.*')
 
 ah_project <- bed_projectSelfPCA(obj_svd2, ah, ind.col = attr(obj_svd2, 'subset'),
                                  ind.row = rows_along(ah), ncores = nb_cores())
@@ -40,3 +39,4 @@ ah_PCs$IID <- ah$fam$sample.ID
 
 saveRDS(ah_PCs, 'ah_projected_PC4.rds')
 
+system('rm -f temp.bed temp.bim temp.fam temp.log')
